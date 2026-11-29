@@ -71,16 +71,17 @@ for epoch in range(20):
         total += loss.item()
     print(epoch + 1, total / len(loader))
 
+    
 import json, os
 from sklearn.metrics import (precision_score, recall_score, f1_score,
                              average_precision_score, confusion_matrix)
 
-model.eval()
-with torch.no_grad():
-    probs = torch.sigmoid(model(X_te)).numpy()
+model.eval()                                   # turn dropout off for testing
+with torch.no_grad():                          # no gradients needed
+    probs = torch.sigmoid(model(X_te)).numpy() # logits -> fraud probabilities
 
 y_true = y_te.numpy()
-preds = (probs >= 0.5).astype(int)
+preds = (probs >= 0.5).astype(int)             # 0.5 threshold -> 0/1
 
 result = {
     "model": "pytorch_mlp",
@@ -95,7 +96,3 @@ print(result)
 os.makedirs("results", exist_ok=True)
 with open("results/pytorch_mlp.json", "w") as f:
     json.dump(result, f, indent=2)
-
-
-
-    
