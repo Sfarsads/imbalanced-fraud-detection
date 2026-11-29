@@ -71,4 +71,31 @@ for epoch in range(20):
         total += loss.item()
     print(epoch + 1, total / len(loader))
 
+import json, os
+from sklearn.metrics import (precision_score, recall_score, f1_score,
+                             average_precision_score, confusion_matrix)
+
+model.eval()
+with torch.no_grad():
+    probs = torch.sigmoid(model(X_te)).numpy()
+
+y_true = y_te.numpy()
+preds = (probs >= 0.5).astype(int)
+
+result = {
+    "model": "pytorch_mlp",
+    "precision": float(precision_score(y_true, preds)),
+    "recall": float(recall_score(y_true, preds)),
+    "f1": float(f1_score(y_true, preds)),
+    "pr_auc": float(average_precision_score(y_true, probs)),
+    "confusion_matrix": confusion_matrix(y_true, preds).tolist(),
+}
+print(result)
+
+os.makedirs("results", exist_ok=True)
+with open("results/pytorch_mlp.json", "w") as f:
+    json.dump(result, f, indent=2)
+
+
+
     
